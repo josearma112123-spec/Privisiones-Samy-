@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provisiones Samy — Valledupar</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f5c842">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Samy">
+    <link rel="apple-touch-icon" href="img/logo/logosamy.png">
+    <link rel="icon" type="image/png" href="img/logo/logosamy.png">
+
+    <!-- SEO / Open Graph -->
+    <meta name="description" content="Provisiones Samy — Domicilios rápidos en Valledupar. Granos, frutas, verduras y más.">
+    <meta property="og:title" content="Provisiones Samy">
+    <meta property="og:description" content="Pide tus provisiones desde casa. Domicilio el mismo día en Valledupar.">
+    <meta property="og:image" content="img/logo/logosamy.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header-awning"></div>
+<header class="header">
+    <div class="header-top">
+        <div class="header-brand">
+            <div class="header-logo-stamp">
+                <img src="img/logo/logosamy.png" alt="Provisiones Samy" class="header-logo-img"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline'">
+                <span class="header-logo-fallback" style="display:none">🛒</span>
+            </div>
+            <div>
+                <h1 class="header-title">Provisiones Samy</h1>
+                <p class="header-sub">Valledupar · Domicilios rápidos</p>
+            </div>
+        </div>
+        <button class="carrito-btn" onclick="toggleCarrito()" aria-label="Ver pedido">
+            <span class="carrito-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+                    <path d="M6 7h12l-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7Z"/>
+                    <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+                </svg>
+            </span>
+            <span class="carrito-badge" id="badgeCount">0</span>
+        </button>
+    </div>
+
+    <div class="buscador-wrap">
+        <span class="buscador-ico">🔍</span>
+        <input
+            type="text"
+            id="buscador"
+            placeholder="Buscar producto, marca..."
+            oninput="buscarProducto(this.value)"
+            autocomplete="off"
+        >
+        <button class="buscador-clear" id="clearBtn" onclick="limpiarBusqueda()" style="display:none">✕</button>
+    </div>
+
+    <nav class="categorias-nav" id="categoriasNav"></nav>
+</header>
+
+<!-- SALUDO DINÁMICO + HORARIO -->
+<div class="saludo-strip" id="saludoStrip">
+    <span id="saludoTexto"></span>
+    <span class="horario-chip" id="horarioChip"></span>
+</div>
+
+<div class="info-strip">
+    <span>🛵 Domicilio el mismo día</span>
+    <span>💵 Pago contraentrega</span>
+    <span>📍 Entregas en Valledupar</span>
+    <button class="btn-compartir" onclick="compartirCatalogo()" title="Compartir catálogo">📲 Compartir</button>
+</div>
+
+<!-- BANNER DESTACADOS -->
+<section class="banner-destacados" id="bannerDestacados">
+    <div class="destacados-header">
+        <div class="destacados-header-left">
+            <span class="destacados-eyebrow">Lo más pedido</span>
+            <span class="destacados-title">Los favoritos de Valledupar</span>
+        </div>
+        <button class="destacados-ver-todo" onclick="limpiarBusqueda()">Ver todo →</button>
+    </div>
+    <div class="destacados-scroll" id="destacadosScroll"></div>
+</section>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+    <!-- SUGERENCIAS BUSCADOR -->
+    <div class="sugerencias-wrap" id="sugerenciasWrap" style="display:none">
+        <ul class="sugerencias-lista" id="sugerenciasLista"></ul>
+    </div>
+
+    <div id="sinResultados" class="sin-resultados" style="display:none">
+        <span>😔</span>
+        <p>No encontramos "<span id="terminoBusqueda"></span>"</p>
+        <small>Intenta con otro nombre o marca</small>
+    </div>
+    <div id="productos"></div>
+</main>
+
+<!-- MODAL CONFIRMACIÓN WHATSAPP -->
+<div class="modal-overlay" id="confirmOverlay"></div>
+<div class="modal-panel confirm-panel" id="confirmPanel" role="dialog" aria-modal="true" aria-labelledby="confirmTitulo">
+    <div class="confirm-handle"></div>
+    <div class="confirm-inner">
+        <div class="confirm-header">
+            <div class="confirm-header-icon" aria-hidden="true">✅</div>
+            <div class="confirm-header-text">
+                <p class="confirm-header-eyebrow">Resumen del pedido</p>
+                <h2 id="confirmTitulo">¿Todo está bien?</h2>
+            </div>
+            <button class="confirm-cerrar" onclick="cerrarConfirm()" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="confirm-resumen" id="confirmResumen"></div>
+        <div class="confirm-cliente" id="confirmCliente"></div>
+    </div>
+    <div class="confirm-acciones">
+        <button class="btn-confirm-cancel" onclick="cerrarConfirm()">
+            <span>✏️</span> Editar
+        </button>
+        <button class="btn-confirm-ok" onclick="confirmarYEnviar()">
+            <span>📲</span> Enviar por WhatsApp
+        </button>
+    </div>
+</div>
+
+<!-- MODAL SELECCIÓN MARCA + VARIANTE -->
+<div class="modal-overlay" id="modalOverlay"></div>
+<div class="modal-panel" id="modalPanel" role="dialog" aria-modal="true" aria-labelledby="modalNombre">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+        <span class="modal-emoji" id="modalEmoji">📦</span>
+        <h2 class="modal-title" id="modalNombre">Producto</h2>
+        <button class="modal-cerrar" onclick="cerrarModal()" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="modal-instruccion" id="modalInstruccion">Elige la marca y presentación:</p>
+    <div class="modal-body" id="modalMarcas"></div>
+</div>
+
+<!-- CARRITO OVERLAY -->
+<div class="carrito-overlay" id="carritoOverlay" onclick="toggleCarrito()"></div>
+
+<!-- CARRITO PANEL -->
+<aside class="carrito-panel" id="carritoPanel">
+    <div class="carrito-header">
+        <h2>Tu Pedido</h2>
+        <div class="carrito-header-actions">
+            <button class="btn-repetir-pedido" id="btnRepetir" onclick="repetirUltimoPedido()" style="display:none" title="Repetir último pedido">🔄 Repetir</button>
+            <button class="btn-vaciar-carrito" id="btnVaciar" onclick="vaciarCarrito()" style="display:none" title="Vaciar todo">🗑️ Vaciar</button>
+            <button class="carrito-cerrar" onclick="toggleCarrito()">✕</button>
+        </div>
+    </div>
+    <div class="carrito-perf"></div>
+
+    <div class="carrito-body" id="carritoBody">
+        <div class="carrito-vacio" id="carritoVacio">
+            <span>🛒</span>
+            <p>Tu pedido está vacío</p>
+            <small>Toca cualquier producto para agregar</small>
+        </div>
+        <ul class="lista-pedido" id="listaPedido"></ul>
+    </div>
+
+    <div class="carrito-footer" id="carritoFooter" style="display:none">
+        <div class="resumen-total">
+            <span>Total de items</span>
+            <strong id="totalItems">0 productos</strong>
+        </div>
+
+        <input type="text" id="nombre" placeholder="👤 Tu nombre" class="input-pedido">
+        <input type="text" id="direccion" placeholder="📍 Ej: Calle 13 #6-61, Carrera 5 #45-12" class="input-pedido">
+        <textarea id="notas" placeholder="📝 Notas adicionales (opcional)" class="input-pedido input-notas" rows="2"></textarea>
+
+        <button class="btn-whatsapp" onclick="enviarWhatsApp()">
+            <span>📲</span> Enviar pedido por WhatsApp
+        </button>
+    </div>
+</aside>
+
+<!-- CARRITO FLOTANTE -->
+<div class="carrito-flotante" id="carritoFlotante" style="display:none" onclick="toggleCarrito()">
+    <span class="carrito-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+            <path d="M6 7h12l-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7Z"/>
+            <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+        </svg>
+    </span>
+    <span class="flotante-texto" id="flotanteTexto">Ver pedido</span>
+    <span class="flotante-badge" id="flotanteBadge">0</span>
+</div>
+
+<!-- MODAL VACIAR CARRITO -->
+<div class="modal-overlay" id="vaciarOverlay"></div>
+<div class="modal-panel vaciar-panel" id="vaciarPanel" role="dialog" aria-modal="true">
+    <div class="modal-handle"></div>
+    <div class="vaciar-icon-wrap">
+        <div class="vaciar-icon-circle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="32" height="32">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                <path d="M10 11v6M14 11v6"/>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+            </svg>
+        </div>
+    </div>
+    <div class="vaciar-body">
+        <h2 class="vaciar-titulo">¿Vaciar el pedido?</h2>
+        <p class="vaciar-desc">Se eliminarán todos los productos que agregaste. Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="vaciar-acciones">
+        <button class="btn-vaciar-cancel" onclick="cerrarModalVaciar()">Conservar</button>
+        <button class="btn-vaciar-confirm" onclick="confirmarVaciarCarrito()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+            </svg>
+            Sí, vaciar
+        </button>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+    <div class="footer-marca">Provisiones Samy</div>
+    <p>Tu tienda de confianza en Valledupar. Arma tu pedido y lo confirmamos contigo por WhatsApp.</p>
+    <button class="footer-cta" onclick="toggleCarrito()">🛍️ Ver mi pedido</button>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .then(() => console.log('SW registrado ✅'))
+        .catch(e => console.log('SW error:', e));
+    });
+  }
+</script>
+</body>
+</html>
